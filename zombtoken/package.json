@@ -1,0 +1,28 @@
+{
+  "name": "zombtoken",
+  "version": "1.0.0",
+  "description": "ZombToken ($ZOMB) smart contracts, tests and scripts for Base",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:testnet": "hardhat run scripts/deploy.js --network baseSepolia",
+    "deploy:base": "hardhat run scripts/deploy.js --network base",
+    "airdrop:make": "node scripts/make-airdrop.js"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "ethers": "^6.17.0",
+    "hardhat": "^2.30.0",
+    "solc": "^0.8.28"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.6.1",
+    "@openzeppelin/merkle-tree": "^1.0.8",
+    "dotenv": "^16.6.1"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}

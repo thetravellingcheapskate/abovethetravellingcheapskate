@@ -1,0 +1,79 @@
+/* $ZOMB page styles. Builds on assets/css/site.css (colors, buttons, forms, cards). */
+
+.zomb-hero { display: flex; align-items: center; gap: 44px; }
+.zomb-hero h1 { max-width: 18ch; font-size: clamp(2.1rem, 4.4vw, 3.6rem); }
+@media (max-width: 760px) { .zomb-hero { flex-direction: column; text-align: center; gap: 24px; } .zomb-hero h1 { margin-left: auto; margin-right: auto; } }
+
+.zomb-note { color: var(--muted); font-size: 0.92rem; margin: 0; }
+.zomb-hero .lead { margin-bottom: 10px; }
+.zomb-small { font-size: 0.9rem; color: var(--muted); }
+.zomb-small strong { color: var(--ink); }
+
+.zomb-banner {
+	background: var(--teal-wash);
+	border-left: 4px solid var(--teal-deep);
+	color: var(--teal-ink);
+	padding: 14px 18px;
+	border-radius: var(--radius-sm);
+	margin: 0 0 24px;
+}
+.zomb-banner p { margin: 0 0 10px; }
+.zomb-banner-warn { background: #fff4dc; border-left-color: var(--sun); color: #6b4e00; }
+#pay-review, #donate-review { margin-top: 18px; }
+
+.zomb-step { text-align: center; }
+.zomb-step-num {
+	display: inline-flex; align-items: center; justify-content: center;
+	width: 44px; height: 44px; border-radius: 50%;
+	background: var(--teal-deep); color: #fff; font: 800 1.2rem/1 var(--serif);
+	margin-bottom: 14px;
+}
+.zomb-step h3 { font-size: 1.25rem; }
+.zomb-step p { color: var(--ink-soft); margin: 0; }
+
+.zomb-card { height: 100%; }
+.zomb-card h3 { margin-bottom: 18px; }
+.zomb-facts { margin-bottom: 12px; }
+.zomb-facts th { width: 38%; font-weight: 600; }
+.zomb-address-actions { display: block; margin-top: 4px; }
+
+.zomb-balance { font: 800 2.8rem/1 var(--serif); margin: 16px 0 12px; }
+.zomb-balance small { font: 700 1rem/1 var(--sans); color: var(--teal-deep); }
+
+.zomb-rounds { list-style: none; margin: 0; padding: 0; }
+.zomb-rounds li {
+	display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+	padding: 14px 0; border-top: 1px solid var(--line);
+}
+.zomb-rounds li:first-child { border-top: none; padding-top: 0; }
+.zomb-round-name { display: block; font-weight: 700; }
+.zomb-round-meta { font-size: 0.82rem; color: var(--muted); }
+.zomb-round-amount { font-weight: 700; color: var(--teal-deep); margin-right: 6px; }
+.zomb-tag { display: inline-block; font-size: 0.8rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--paper-2); color: var(--ink-soft); }
+.zomb-tag-ok { background: var(--teal-wash); color: var(--teal-ink); }
+
+/* Status messages float at the bottom of the screen so they're visible wherever you are on the page. */
+.zomb-status {
+	position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+	width: min(620px, calc(100% - 32px)); z-index: 60;
+	padding: 14px 18px; border-radius: 12px; cursor: pointer;
+	background: var(--night); color: #f3ebdd; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+	border-left: 5px solid var(--teal);
+}
+.zomb-status a { color: #9fe3d2; font-weight: 600; }
+.zomb-status.is-error { border-left-color: var(--coral); background: #3a1712; }
+
+.zomb-support h2 { margin-bottom: 10px; }
+.zomb-goal { margin-bottom: 12px; }
+.zomb-goal-label { margin-bottom: 8px; color: var(--ink-soft); }
+.zomb-meter { height: 14px; background: var(--paper-2); border-radius: 999px; overflow: hidden; }
+.zomb-meter span { display: block; width: 0; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--teal-deep), #4fd1b5); transition: width 0.8s ease; }
+.zomb-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+
+.zomb-wall-title { font-size: 1.3rem; margin-bottom: 14px; }
+.zomb-wall { list-style: none; margin: 0; padding: 0; max-height: 380px; overflow-y: auto; }
+.zomb-wall li { background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+.zomb-wall-note { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.zomb-wall-note.is-empty { font-weight: 400; font-style: italic; color: var(--muted); }
+.zomb-wall-meta { font-size: 0.8rem; color: var(--muted); }
+.zomb-wall-meta a { color: var(--muted); }

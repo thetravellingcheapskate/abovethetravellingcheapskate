@@ -1,18 +1,17 @@
-ONE BIG UPDATE: $ZOMB PHONE LAUNCHER + FREE RAFFLES
-==================================================
+THE TRAVELLING CHEAPSKATE: BIG UPDATE (SEO + PLANT GIVEAWAYS)
+============================================================
 
-What's new
-----------
-- Phone launcher for $ZOMB (zomb/launch.html). It's included again here, so you don't need the
-  separate launcher zip.
-- Free raffles:
-    * a raffle ticket with an entry form on the $ZOMB page
-    * an Official Rules page (raffle-rules.html), marked as a draft until you say it's reviewed
-    * owner tools to create raffles, lock the entries, draw winners fairly and send prizes
-      (zomb/raffle-tools.html)
-    * a post maker: a feed image, a story image and a caption for Instagram, TikTok or YouTube
-- A "Free raffle" ribbon on the home page whenever a raffle is open.
-- RAFFLE-GUIDE.md: how to run a raffle, plus a checklist for your lawyer friends.
+This version replaces the earlier "big update". It has everything from before (the $ZOMB phone
+launcher and free raffles) plus:
+
+- Search-engine (SEO) setup on every page: better titles and descriptions, share pictures for
+  social media, structured data for Google, and a sitemap.xml. See SEO-GUIDE.md.
+- Free plant giveaways, separate from $ZOMB raffles:
+    * a new page, plant-giveaway.html, where winners pick a houseplant from your list
+    * plant giveaways show only on that page; $ZOMB raffles show only on the $ZOMB page
+    * the raffle tools ask "What are you giving away?": a plant giveaway or a $ZOMB raffle
+    * the Official Rules adjust to each kind (no $ZOMB or wallet wording in plant giveaways)
+- A "Free plant giveaway" link in the footer and on the home page.
 
 
 1. Upload (on a computer, about 3 minutes)
@@ -28,47 +27,48 @@ What's new
 This zip leaves out zomb/config.js and zomb/airdrops/index.json on purpose. GitHub already has them
 from your last upload, and your launch and giveaways write to them, so an update never resets them.
 
-On a phone instead: upload only the new and changed files, folder by folder (on GitHub, open the
-folder, then Add file > Upload files; if you don't see "Add file", switch your browser to
-"Desktop site"):
-  main folder:  index.html, zomb.html, raffle-rules.html, README.md, SETUP-MESSAGES.md, RAFFLE-GUIDE.md
-  assets/css:   site.css
+Already uploaded the earlier big update? On a phone you can upload just these instead, folder by
+folder (on GitHub, open the folder, then Add file > Upload files; if you don't see "Add file", switch
+your browser to "Desktop site"):
+  main folder:  index.html, destinations.html, about.html, contact.html, credits.html, 404.html,
+                zomb.html, raffle-rules.html, plant-giveaway.html, sitemap.xml,
+                README.md, RAFFLE-GUIDE.md, SETUP-MESSAGES.md, SEO-GUIDE.md
+  assets/img:   og-default.jpg, og-plants.jpg, og-zomb.jpg
   assets/js:    site.js
-  zomb:         launch.html, launch.js, launch.css, launch-contracts.json,
-                raffles.json, raffle-core.js, raffle.js, raffle.css, raffle-rules.js,
-                raffle-rules-template.html, raffle-tools.html, raffle-tools.js, raffle-post.js
-  zombtoken:    README.md
+  zomb:         raffle-core.js, raffle.js, raffle.css, raffle-post.js, raffle-rules.js,
+                raffle-rules-template.html, raffle-tools.html, raffle-tools.js
+If you haven't uploaded anything since the earlier big update, upload this whole folder (step 1).
 
 
 2. Check that it worked
 -----------------------
-- The home page and the $ZOMB page look like before. The raffle section only appears once you
-  publish a raffle.
-- This page shows sample Official Rules. Send it to your lawyer friends ("Print or save as PDF"):
+- The new page: https://thetravellingcheapskate.github.io/abovethetravellingcheapskate/plant-giveaway.html
+  It says no giveaway is open until you create one.
+- Sample Official Rules for your lawyer friends ("Print or save as PDF"):
   https://thetravellingcheapskate.github.io/abovethetravellingcheapskate/raffle-rules.html
 
 
-3. Bookmark your two owner tools (they aren't linked from the site)
--------------------------------------------------------------------
-Launch $ZOMB (open it in MetaMask's built-in browser):
-  https://thetravellingcheapskate.github.io/abovethetravellingcheapskate/zomb/launch.html
-  Do a test run on Base Sepolia first, then the real launch on Base with about $10 of ETH in the
-  wallet. Then paste the config it gives you into zomb/config.js on GitHub.
+3. Get found on Google (about 10 minutes, free)
+-----------------------------------------------
+Follow SEO-GUIDE.md: add the site to Google Search Console, upload the small verification file
+Google gives you, and submit sitemap.xml. Then put the site link in your YouTube channel, video
+descriptions and social bios.
 
-Raffles (works in any browser):
+
+4. Your owner tools (they aren't linked from the site, so bookmark them)
+------------------------------------------------------------------------
+Plant giveaways and $ZOMB raffles (any browser):
   https://thetravellingcheapskate.github.io/abovethetravellingcheapskate/zomb/raffle-tools.html
-  Use MetaMask's built-in browser only for posting the fingerprint and sending prizes.
+Launch $ZOMB (in MetaMask's built-in browser):
+  https://thetravellingcheapskate.github.io/abovethetravellingcheapskate/zomb/launch.html
 
-
-4. Your first raffle
---------------------
-Follow RAFFLE-GUIDE.md. In short: get the rules reviewed > create the raffle > publish > share the
-post > lock the entries after they close > draw > email the winners > send the prizes.
+RAFFLE-GUIDE.md walks through running a plant giveaway or a $ZOMB raffle from start to finish.
 
 
 Good to know
 ------------
-- Raffles are free to enter. Never charge for entries or ask people to buy anything.
-- Entrants' email addresses stay on your phone. They never go into raffles.json or onto the site.
+- Giveaways are free to enter. Never charge for entries or ask people to buy anything.
+- Entrants' email addresses and plant picks stay on your phone. They never go into raffles.json
+  or onto the site.
 - The tools never see your private key or recovery phrase. Never type your recovery phrase into
   any website, these ones included.

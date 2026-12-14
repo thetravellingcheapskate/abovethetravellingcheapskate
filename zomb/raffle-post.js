@@ -88,6 +88,59 @@ function coin(ctx, x, y, r) {
   ctx.textBaseline = "alphabetic";
 }
 
+// A potted houseplant badge for plant giveaways (in place of the $ZOMB coin).
+function plantBadge(ctx, x, y, r) {
+  ctx.save();
+  ctx.shadowColor = "rgba(20, 160, 133, 0.45)";
+  ctx.shadowBlur = 50;
+  ctx.shadowOffsetY = 18;
+  const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.4, r * 0.1, x, y, r);
+  g.addColorStop(0, "#fffaf0");
+  g.addColorStop(1, "#efe2c6");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  const base = y + r * 0.16;
+  const leaf = (length, width, angle, color) => {
+    ctx.save();
+    ctx.translate(x, base);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.ellipse(0, -length / 2, width, length / 2, 0, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+    ctx.lineWidth = r * 0.025;
+    ctx.beginPath();
+    ctx.moveTo(0, -length * 0.08);
+    ctx.lineTo(0, -length * 0.88);
+    ctx.stroke();
+    ctx.restore();
+  };
+  leaf(r * 0.78, r * 0.17, -0.95, "#0b5e4f");
+  leaf(r * 0.78, r * 0.17, 0.95, "#0b5e4f");
+  leaf(r * 0.92, r * 0.2, -0.45, C.tealDeep);
+  leaf(r * 0.92, r * 0.2, 0.45, C.tealDeep);
+  leaf(r * 0.98, r * 0.21, 0, C.teal);
+  const top = y + r * 0.16;
+  const bottom = y + r * 0.66;
+  const wTop = r * 0.66;
+  const wBottom = r * 0.46;
+  ctx.fillStyle = "#c8643b";
+  ctx.beginPath();
+  ctx.moveTo(x - wTop / 2, top);
+  ctx.lineTo(x + wTop / 2, top);
+  ctx.lineTo(x + wBottom / 2, bottom);
+  ctx.lineTo(x - wBottom / 2, bottom);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = C.coral;
+  roundRect(ctx, x - wTop * 0.6, top - r * 0.12, wTop * 1.2, r * 0.18, r * 0.05);
+  ctx.fill();
+}
+
 // Draw the post for raffle `r` on `canvas`. `size` is "feed" or "story".
 export async function drawPost(canvas, r, data, size = "feed") {
   await fontsReady();
@@ -123,19 +176,21 @@ export async function drawPost(canvas, r, data, size = "feed") {
   ctx.fillText("THE TRAVELLING CHEAPSKATE", M, y);
   spacing(ctx, 0);
 
+  const plant = R.hasPlant(r);
   const coinR = story ? 125 : 108;
   const coinX = W - M - coinR;
-  coin(ctx, coinX, story ? y + 190 : y + 150, coinR);
+  (plant ? plantBadge : coin)(ctx, coinX, story ? y + 190 : y + 150, coinR);
 
   const headW = coinX - coinR - M - 24;
   y += story ? 175 : 150;
   ctx.fillStyle = C.paper;
-  fit(ctx, "Free $ZOMB", headW, 800, "Fraunces", 150, 70);
-  ctx.fillText("Free $ZOMB", M, y);
+  const [head1, head2] = plant ? ["Free plant", "giveaway"] : ["Free $ZOMB", "raffle"];
+  fit(ctx, head1, headW, 800, "Fraunces", 150, 70);
+  ctx.fillText(head1, M, y);
   y += story ? 150 : 135;
   ctx.fillStyle = C.sun;
-  fit(ctx, "raffle", headW, 600, "Fraunces", 150, 70, true);
-  ctx.fillText("raffle", M, y);
+  fit(ctx, head2, headW, 600, "Fraunces", 150, 70, true);
+  ctx.fillText(head2, M, y);
   y += story ? 100 : 80;
   ctx.fillStyle = C.mist;
   fit(ctx, r.title, W - 2 * M, 600, "Inter", 46, 26);
@@ -179,11 +234,12 @@ export async function drawPost(canvas, r, data, size = "feed") {
   ctx.fillText("PRIZE", tX + pad, tY + top * 0.24);
   spacing(ctx, 0);
   ctx.fillStyle = C.ink;
-  const amount = `${R.fmtTokens(r.prizeEach)} $ZOMB`;
+  const amount = plant ? "A plant you pick" : `${R.fmtTokens(r.prizeEach)} $ZOMB`;
   fit(ctx, amount, inner, 800, "Fraunces", 128, 56);
   ctx.fillText(amount, tX + pad, tY + top * 0.62);
   ctx.fillStyle = C.inkSoft;
-  const each = Number(r.winners) === 1 ? "for 1 winner" : `each, for ${r.winners} winners`;
+  const forWho = Number(r.winners) === 1 ? "for 1 winner" : `each, for ${r.winners} winners`;
+  const each = plant && R.hasZomb(r) ? `+ ${R.fmtTokens(r.prizeEach)} $ZOMB ${forWho}` : forWho;
   fit(ctx, each, inner, 600, "Inter", 42, 28);
   ctx.fillText(each, tX + pad, tY + top * 0.85);
 
@@ -227,18 +283,20 @@ export async function drawPost(canvas, r, data, size = "feed") {
 export function caption(r, data) {
   const tz = data.sponsor.timeZone || R.DEFAULT_SPONSOR.timeZone;
   const eligibility = r.eligibility === "anywhere" ? "18+." : "Open to US residents 18+.";
+  const plant = R.hasPlant(r);
   return [
-    `FREE $ZOMB RAFFLE: ${r.title}`,
+    plant ? `FREE PLANT GIVEAWAY: ${r.title}` : `FREE $ZOMB RAFFLE: ${r.title}`,
     `${R.prizeLine(r)}. Free to enter, one entry per person.`,
+    ...(plant ? [`Pick from: ${r.plant.choices.join(", ")}.`, R.plantDelivery(r)] : []),
     "",
     `Enter by ${R.fmtWhen(r.closes, tz)}: ${R.raffleUrl(r)}`,
     `Winners are drawn ${R.fmtWhen(r.drawAt, tz)} with a public Base block, so anyone can check the draw.`,
     "",
     `No purchase necessary. ${eligibility} Void where prohibited. Official rules: ${R.rulesUrl(r)}`,
-    "$ZOMB is our just-for-fun community token. It isn't for sale and has no promised value.",
+    ...(plant ? [] : ["$ZOMB is our just-for-fun community token. It isn't for sale and has no promised value."]),
     "This raffle is not sponsored, endorsed or administered by, or associated with, Instagram. By entering, you release Instagram from all responsibility.",
     "",
-    "#giveaway #raffle #budgettravel #studenttravel",
+    plant ? "#plantgiveaway #houseplants #giveaway #plantlover" : "#giveaway #raffle #budgettravel #studenttravel",
   ].join("\n");
 }
 

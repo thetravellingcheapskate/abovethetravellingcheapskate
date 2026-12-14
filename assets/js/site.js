@@ -32,11 +32,12 @@
         var zone = (data.sponsor && data.sponsor.timeZone) || "America/Chicago";
         var day = new Intl.DateTimeFormat("en-US", { timeZone: zone, weekday: "short", month: "short", day: "numeric" }).format(new Date(open.closes));
         var tag = document.createElement("span");
-        tag.textContent = "Free raffle";
+        var plant = Boolean(open.plant && open.plant.choices && open.plant.choices.length);
+        tag.textContent = plant ? "Free plant giveaway" : "Free $ZOMB raffle";
         ribbon.textContent = "";
         ribbon.appendChild(tag);
         ribbon.appendChild(document.createTextNode(open.title + " · enter by " + day + "\u00a0→"));
-        ribbon.href = "zomb.html#raffle-" + open.id;
+        ribbon.href = (plant ? "plant-giveaway.html" : "zomb.html") + "#raffle-" + open.id;
         ribbon.hidden = false;
       })
       .catch(function () { /* no raffles file yet */ });

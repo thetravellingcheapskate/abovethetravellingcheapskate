@@ -37,7 +37,15 @@ async function init() {
     return;
   }
 
-  $("rules").innerHTML = R.fillTemplate(template, raffle ? R.rulesValues(data, raffle) : R.sampleRulesValues(data));
+  const filled = raffle ? R.rulesValues(data, raffle) : R.sampleRulesValues(data);
+  $("rules").innerHTML = R.fillTemplate(template, filled);
+  R.applyConditions($("rules"), filled.flags);
+  if (raffle) {
+    const plant = R.hasPlant(raffle);
+    $("rules-eyebrow").textContent = plant ? "Free plant giveaway" : "$ZOMB raffle";
+    $("rules-back").textContent = plant ? "Back to the plant giveaway" : "Back to the $ZOMB raffles";
+    $("rules-back").href = plant ? "plant-giveaway.html#raffles" : "zomb.html#raffles";
+  }
   if (raffle) {
     $("rules-sub").textContent = `${raffle.title}: ${R.prizeLine(raffle)}`;
     document.title = `Official Rules: ${raffle.title} | The Travelling Cheapskate`;

@@ -22,7 +22,9 @@ export const githubEditUrl = (path) => `https://github.com/${REPO}/edit/main/${p
 export const githubHistoryUrl = (path) => `https://github.com/${REPO}/commits/main/${path}`;
 export const blockLink = (n) => `${BASE.explorer}/block/${n}`;
 export const txLink = (hash) => `${BASE.explorer}/tx/${hash}`;
-export const raffleUrl = (r) => `${SITE_ROOT}zomb.html#raffle-${r.id}`;
+// Plant giveaways live on the plant giveaway page; $ZOMB raffles on the $ZOMB page.
+export const rafflePage = (r) => (hasPlant(r) ? "plant-giveaway.html" : "zomb.html");
+export const raffleUrl = (r) => `${SITE_ROOT}${rafflePage(r)}#raffle-${r.id}`;
 export const rulesUrl = (r) => `${SITE_ROOT}raffle-rules.html?id=${encodeURIComponent(r.id)}`;
 
 export const DEFAULT_SPONSOR = {
@@ -45,6 +47,33 @@ export const ELIGIBILITY = {
     text: "Open to people who are at least 18 years old (or the age of majority where they live, if that is higher) when they enter, wherever this kind of free promotion is allowed by local law.",
   },
 };
+
+// Two separate kinds of raffle: plant giveaways (each winner picks a houseplant from the list; US only, picked up or
+// shipped free) and $ZOMB raffles (each winner gets $ZOMB). A raffle never mixes the two.
+export const DEFAULT_PLANTS = ["Pothos", "Snake plant", "Spider plant", "ZZ plant", "Peace lily", "Parlor palm"];
+export const DELIVERY = {
+  pickup: { label: "Pickup only", text: (place) => `Winners pick up their plant in ${place}.` },
+  ship: { label: "Free shipping", text: () => "We ship each plant free to an address in the contiguous United States." },
+  both: {
+    label: "Pickup or free shipping",
+    text: (place) => `Winners can pick up their plant in ${place}, or we ship it free to an address in the contiguous United States.`,
+  },
+};
+export const hasPlant = (r) => Boolean(r?.plant && Array.isArray(r.plant.choices) && r.plant.choices.length);
+export function hasZomb(r) {
+  if (hasPlant(r)) return false;
+  try {
+    return ethers.parseUnits(String(r?.prizeEach ?? "0"), 18) > 0n;
+  } catch {
+    return false;
+  }
+}
+export const plantDelivery = (r) => (DELIVERY[r.plant?.delivery] || DELIVERY.both).text(r.plant?.pickup || "Rolla, Missouri");
+export function fmtUsd(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return `$${value}`;
+  return `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
+}
 
 // ------------------------------------------------------------------ data file
 
@@ -149,8 +178,13 @@ export function fmtTokens(value) {
 
 export function prizeLine(r) {
   const amount = `${fmtTokens(r.prizeEach)} $ZOMB`;
-  return Number(r.winners) === 1 ? `1 winner gets ${amount}` : `${r.winners} winners get ${amount} each`;
+  const one = Number(r.winners) === 1;
+  if (hasPlant(r)) return one ? "1 winner gets a plant of their choice" : `${r.winners} winners each get a plant of their choice`;
+  return one ? `1 winner gets ${amount}` : `${r.winners} winners get ${amount} each`;
 }
+
+// Short prize text ("A plant of your choice" or "5,000 $ZOMB").
+export const prizeShort = (r) => (hasPlant(r) ? "A plant of your choice" : `${fmtTokens(r.prizeEach)} $ZOMB`);
 
 export function prizeTotal(r) {
   const total = ethers.parseUnits(String(r.prizeEach), 18) * BigInt(r.winners);
@@ -276,13 +310,14 @@ export function parseTable(text) {
 }
 
 function mapColumns(header) {
-  const cols = { name: [], email: [], wallet: [], time: [], raffle: [], agree: [] };
+  const cols = { name: [], email: [], wallet: [], time: [], raffle: [], agree: [], plant: [] };
   header.forEach((h, i) => {
     const k = String(h).toLowerCase();
     if (/raffle/.test(k) && !/title|name/.test(k)) cols.raffle.push(i);
     else if (/e-?mail/.test(k)) cols.email.push(i);
     else if (/wallet|^address$|base address/.test(k)) cols.wallet.push(i);
     else if (/timestamp|submitted|created|^date|^time/.test(k)) cols.time.push(i);
+    else if (/plant/.test(k)) cols.plant.push(i);
     else if (/agree|18|rules|confirm/.test(k)) cols.agree.push(i);
     else if (/name/.test(k) && !/user/.test(k)) cols.name.push(i);
   });
@@ -305,12 +340,14 @@ function rowToEntry(row, cols) {
       time: pick(cols.time),
       raffle: cols.raffle.length ? pick(cols.raffle) : null,
       agree: cols.agree.length ? pick(cols.agree) : null,
+      plant: pick(cols.plant),
     };
   }
   const email = row.find((c) => c.includes("@")) || "";
   const wallet = row.find((c) => /^0x[0-9a-fA-F]{40}$/.test(c)) || "";
-  const name = row.filter((c) => c && c !== email && c !== wallet).join(" ");
-  return { name, email, wallet, time: "", raffle: null, agree: null };
+  const plantCell = row.find((c) => /^plant\s*:/i.test(c)) || "";
+  const name = row.filter((c) => c && c !== email && c !== wallet && c !== plantCell).join(" ");
+  return { name, email, wallet, time: "", raffle: null, agree: null, plant: plantCell.replace(/^plant\s*:\s*/i, "") };
 }
 
 // Turn pasted entries into the numbered list for a raffle: one entry per person, inside the entry window.
@@ -374,7 +411,17 @@ export function prepareEntries(text, r) {
     const n = kept.length + 1;
     seenEmail.set(key, n);
     if (wallet) seenWallet.set(wallet.toLowerCase(), n);
-    kept.push({ n, fullName: e.name.trim(), email: e.email.trim(), wallet, time: e.time, note, name: maskName(e.name), shortWallet: wallet ? shortWallet(wallet) : "" });
+    kept.push({
+      n,
+      fullName: e.name.trim(),
+      email: e.email.trim(),
+      wallet,
+      plant: String(e.plant || "").trim().slice(0, 60),
+      time: e.time,
+      note,
+      name: maskName(e.name),
+      shortWallet: wallet ? shortWallet(wallet) : "",
+    });
   });
   const list = kept.map((e) => ({ n: e.n, name: e.name, wallet: e.shortWallet }));
   return { kept, removed, notes, list, hash: entriesHash(list), rows: raw.length };
@@ -386,8 +433,8 @@ export function privateCsv(kept) {
     if (/^[=+\-@\t\r]/.test(v)) v = `'${v}`; // spreadsheet apps would run these as formulas
     return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
   };
-  const lines = [["entry", "name", "email", "wallet", "submitted"].join(",")];
-  for (const e of kept) lines.push([e.n, e.fullName, e.email, e.wallet, e.time || ""].map(esc).join(","));
+  const lines = [["entry", "name", "email", "wallet", "plant", "submitted"].join(",")];
+  for (const e of kept) lines.push([e.n, e.fullName, e.email, e.wallet, e.plant || "", e.time || ""].map(esc).join(","));
   return lines.join("\n") + "\n";
 }
 
@@ -593,6 +640,11 @@ export function rulesValues(data, r) {
     notifyDays: String(NOTIFY_DAYS),
     deliverDays: String(DELIVER_DAYS),
     effective: fmtDate(r.created || r.opens, tz),
+    plantChoices: hasPlant(r) ? r.plant.choices.join(", ") : "",
+    plantValue: hasPlant(r) ? fmtUsd(r.plant.value) : "",
+    plantDelivery: hasPlant(r) ? plantDelivery(r) : "",
+    arvEach: hasPlant(r) ? fmtUsd(r.plant.value) : "$0 (zero US dollars)",
+    arvTotal: hasPlant(r) ? fmtUsd(Number(r.plant.value) * Number(r.winners)) : "$0",
   };
   const raw = {
     sponsorEmailLink: link(`mailto:${s.email}`, s.email),
@@ -602,7 +654,7 @@ export function rulesValues(data, r) {
       ? `fill out the entry form linked from the raffle page at ${link(raffleUrl(r))} (the form is hosted by Google Forms)`
       : `fill out the entry form on the raffle page at ${link(raffleUrl(r))}`,
   };
-  return { values, raw };
+  return { values, raw, flags: { plant: hasPlant(r), zomb: hasZomb(r) } };
 }
 
 export function sampleRulesValues(data) {
@@ -626,15 +678,30 @@ export function sampleRulesValues(data) {
     winnersPlural: "winner(s)",
     prizeEach: "[amount] $ZOMB",
     prizeTotal: "[total] $ZOMB",
-    prizeLine: "[number] winner(s) get [amount] $ZOMB each",
-    eligibility: `${ELIGIBILITY.us.text} [Or, for raffles open outside the US: ${ELIGIBILITY.anywhere.text}]`,
+    eligibility: `${ELIGIBILITY.us.text} [Or, for $ZOMB-only raffles open outside the US: ${ELIGIBILITY.anywhere.text}]`,
     effective: "[date]",
+    prizeLine: "[number] winner(s) each get [a plant of their choice, or an amount of $ZOMB]",
+    plantChoices: "[list of plants]",
+    plantValue: "[value per plant]",
+    plantDelivery: "[pickup place and/or free shipping in the contiguous United States]",
+    arvEach: "[value of one plant, or $0 for $ZOMB-only raffles]",
+    arvTotal: "[total value of all prizes]",
   });
   raw.raffleLink = "[raffle page link]";
   raw.rulesLink = "[link to these rules]";
   raw.entryHow = "fill out the entry form on the raffle page at [raffle page link]";
   raw.sponsorEmailLink = link(`mailto:${s.email}`, s.email);
-  return { values, raw };
+  return { values, raw, flags: { plant: true, zomb: true, sample: true } };
+}
+
+// Template blocks marked data-if="plant" or data-if="zomb" only stay when the raffle has that kind of prize.
+export function applyConditions(root, flags) {
+  for (const node of [...root.querySelectorAll("[data-if]")]) {
+    const want = node.dataset.if;
+    const on = want.startsWith("!") ? !flags[want.slice(1)] : Boolean(flags[want]);
+    if (on) node.removeAttribute("data-if");
+    else node.remove();
+  }
 }
 
 // {{name}} is replaced with an escaped value; {{{name}}} with HTML this file built itself.

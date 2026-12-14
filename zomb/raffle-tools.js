@@ -172,15 +172,22 @@ function commit(message, { error = false } = {}) {
 // ------------------------------------------------------------------ rendering
 
 function statusText(r) {
+  return `${R.hasPlant(r) ? "Plant giveaway" : "$ZOMB raffle"} · ${statusDetail(r)}`;
+}
+
+function statusDetail(r) {
   const s = R.raffleStatus(r);
   if (!r.rulesReviewed && (s === "upcoming" || s === "open")) return `Draft (coming soon) · closes ${when(r.closes)}`;
   if (s === "upcoming") return `Opens ${when(r.opens)}`;
   if (s === "open") return `Open · closes ${when(r.closes)}`;
   if (s === "closed") return "Entries closed · lock the list";
   if (s === "locked") return `${r.entries.count} entries locked · draw ${when(r.drawAt)}`;
-  const sent = Object.keys(r.prizes || {}).length;
-  return `Drawn · ${sent} of ${r.winners} prizes sent`;
+  const done = R.currentWinners(r).winners.filter((n) => prizeDone(r, n)).length;
+  return `Drawn · ${done} of ${r.winners} prizes delivered`;
 }
+
+// A prize is done when its $ZOMB was sent (if it has any) and its plant was delivered (if it has one).
+const prizeDone = (r, n) => (!R.hasZomb(r) || Boolean(r.prizes?.[n])) && (!R.hasPlant(r) || Boolean(r.plantsDelivered?.[n]));
 
 function renderList() {
   const box = $("raffle-options");
@@ -218,7 +225,8 @@ function renderManage() {
   $("step-manage").hidden = !r;
   if (!r) return;
   $("manage-title").textContent = r.title;
-  $("manage-summary").textContent = `${R.prizeLine(r)}. Entries ${when(r.opens)} to ${when(r.closes)}. Draw ${when(r.drawAt)}. ${R.ELIGIBILITY[r.eligibility]?.short || ""}`;
+  const plants = R.hasPlant(r) ? ` Plants: ${r.plant.choices.join(", ")} (${R.fmtUsd(r.plant.value)} each). ${R.plantDelivery(r)}` : "";
+  $("manage-summary").textContent = `${R.prizeLine(r)}. Entries ${when(r.opens)} to ${when(r.closes)}. Draw ${when(r.drawAt)}. ${R.ELIGIBILITY[r.eligibility]?.short || ""}${plants}`;
   $("btn-edit").hidden = Boolean(r.entries);
   renderRules(r);
   renderShare(r);
@@ -249,7 +257,7 @@ async function renderShare(r) {
 async function drawShare(r) {
   const size = document.querySelector('input[name="post-size"]:checked').value;
   $("caption-out").value = caption(r, data);
-  const key = JSON.stringify([r.id, r.title, r.winners, r.prizeEach, r.closes, r.drawAt, r.eligibility, size, tz()]);
+  const key = JSON.stringify([r.id, r.title, r.winners, r.prizeEach, r.plant || null, r.closes, r.drawAt, r.eligibility, size, tz()]);
   if (key === postKey) return;
   postKey = key;
   const canvas = el("canvas");
@@ -330,7 +338,7 @@ function renderPreview(p) {
     const tr = el("tr");
     const shown = el("td", "", e.name);
     if (e.note) shown.append(el("br"), el("small", "muted", e.note));
-    tr.append(el("td", "", `#${e.n}`), shown, el("td", "", e.email), el("td", "", e.shortWallet || "–"));
+    tr.append(el("td", "", `#${e.n}`), shown, el("td", "", e.plant ? `${e.email} · ${e.plant}` : e.email), el("td", "", e.shortWallet || "–"));
     return tr;
   });
   $("preview-rows").replaceChildren(...rows);
@@ -344,10 +352,20 @@ function mailtoWinner(r, n, entry) {
   const body = [
     `Hi ${first},`,
     "",
-    `Congratulations! Your entry (#${n}) was drawn as a winner in the ${r.title} raffle. You've won ${R.fmtTokens(r.prizeEach)} $ZOMB.`,
+    `Congratulations! Your entry (#${n}) was drawn as a winner in the ${r.title} raffle. You've won ${R.prizeShort(r).replace(/^A plant/, "a plant")}.`,
     "",
     `To claim it, reply to this email within ${R.CLAIM_DAYS} days with:`,
-    "- your Base wallet address (it starts with 0x)",
+    ...(R.hasPlant(r)
+      ? [
+          `- the plant you'd like (${entry.plant ? `you picked ${entry.plant}; you can still change it` : "choose one"}): ${r.plant.choices.join(", ")}`,
+          r.plant.delivery === "pickup"
+            ? `- a good time to pick it up in ${r.plant.pickup}`
+            : r.plant.delivery === "ship"
+              ? "- your mailing address in the contiguous US, so we can ship it free"
+              : `- whether you'll pick it up in ${r.plant.pickup} or want it shipped free (if shipped, your mailing address in the contiguous US)`,
+        ]
+      : []),
+    ...(R.hasZomb(r) ? ["- your Base wallet address (it starts with 0x)"] : []),
     `- a quick confirmation that you're 18 or older and eligible under the Official Rules: ${R.rulesUrl(r)}`,
     "",
     `You can see and check the draw here: ${R.raffleUrl(r)}`,
@@ -386,19 +404,19 @@ function renderDraw(r) {
   const known = priv && priv.hash === r.entries.hash ? new Map(priv.kept.map((e) => [e.n, e])) : null;
   $("private-missing").hidden = Boolean(known);
   const { winners, alternates } = R.currentWinners(r);
-  const sent = Object.keys(r.prizes || {}).length;
-  state.textContent = `Drawn with Base block ${r.draw.block}. ${sent} of ${r.winners} prizes sent. Email each winner; when they reply with their wallet, send the prize.`;
+  const done = winners.filter((n) => prizeDone(r, n)).length;
+  state.textContent = `Drawn with Base block ${r.draw.block}. ${done} of ${r.winners} prizes delivered. Email each winner; when they reply, ${R.hasZomb(r) ? "send the $ZOMB" : "arrange the plant"}${R.hasZomb(r) && R.hasPlant(r) ? " and the plant" : ""}.`;
 
   for (const n of winners) {
     const pub = r.entries.list[n - 1];
     const entry = known?.get(n);
     const card = el("div", "winner-card");
     card.append(el("h4", "", `#${n} · ${pub.name}`));
-    card.append(el("p", "muted", entry ? `${entry.fullName} · ${entry.email}${entry.wallet ? ` · ${entry.wallet}` : ""}` : "Contact details aren't on this device."));
+    const details = entry ? `${entry.fullName} · ${entry.email}${entry.wallet ? ` · ${entry.wallet}` : ""}` : "Contact details aren't on this device.";
+    card.append(el("p", "muted", R.hasPlant(r) && entry?.plant ? `${details} · picked: ${entry.plant}` : details));
     const prizeTx = r.prizes?.[n];
-    if (prizeTx) {
-      card.classList.add("is-sent");
-      const p = el("p", "", "Prize sent ✓ ");
+    const txLine = () => {
+      const p = el("p", "", R.hasPlant(r) ? "$ZOMB sent ✓ " : "Prize sent ✓ ");
       if (prizeExplorer()) {
         const a = el("a", "", "View transaction");
         a.href = `${prizeExplorer()}/tx/${prizeTx}`;
@@ -406,35 +424,56 @@ function renderDraw(r) {
         a.rel = "noopener";
         p.append(a);
       }
-      card.append(p);
+      return p;
+    };
+    if (prizeDone(r, n)) {
+      card.classList.add("is-sent");
+      if (prizeTx) card.append(txLine());
+      if (R.hasPlant(r)) card.append(el("p", "", "Plant delivered ✓"));
       box.append(card);
       continue;
     }
-    const wallet = el("input", "form-control");
-    wallet.placeholder = "Winner's Base wallet (0x…)";
-    wallet.autocomplete = "off";
-    wallet.spellcheck = false;
-    wallet.setAttribute("aria-label", `Wallet for entry #${n}`);
-    wallet.value = priv?.claims?.[n] || entry?.wallet || "";
-    wallet.addEventListener("change", () => {
-      const p = loadPrivate(r.id) || { hash: r.entries.hash, kept: [] };
-      p.claims = { ...(p.claims || {}), [n]: wallet.value.trim() };
-      savePrivate(r.id, p);
-    });
     const row = el("div", "btn-row");
     if (entry?.email) {
       const mail = el("a", "btn btn-default", "Email winner");
       mail.href = mailtoWinner(r, n, entry);
       row.append(mail);
     }
-    const send = el("button", "btn btn-coral", `Send ${R.fmtTokens(r.prizeEach)} $ZOMB`);
-    send.type = "button";
-    send.addEventListener("click", () => sendPrize(r, n, wallet, send));
-    row.append(send);
-    const forfeit = el("button", "btn btn-link btn-xs", `Didn't reply within ${R.CLAIM_DAYS} days`);
-    forfeit.type = "button";
-    forfeit.addEventListener("click", () => forfeitWinner(r, n, forfeit));
-    card.append(wallet, row, forfeit);
+    if (R.hasZomb(r) && prizeTx) card.append(txLine());
+    if (R.hasZomb(r) && !prizeTx) {
+      const wallet = el("input", "form-control");
+      wallet.placeholder = "Winner's Base wallet (0x…)";
+      wallet.autocomplete = "off";
+      wallet.spellcheck = false;
+      wallet.setAttribute("aria-label", `Wallet for entry #${n}`);
+      wallet.value = priv?.claims?.[n] || entry?.wallet || "";
+      wallet.addEventListener("change", () => {
+        const p = loadPrivate(r.id) || { hash: r.entries.hash, kept: [] };
+        p.claims = { ...(p.claims || {}), [n]: wallet.value.trim() };
+        savePrivate(r.id, p);
+      });
+      card.append(wallet);
+      const send = el("button", "btn btn-coral", `Send ${R.fmtTokens(r.prizeEach)} $ZOMB`);
+      send.type = "button";
+      send.addEventListener("click", () => sendPrize(r, n, wallet, send));
+      row.append(send);
+    }
+    if (R.hasPlant(r)) {
+      if (r.plantsDelivered?.[n]) card.append(el("p", "", "Plant delivered ✓"));
+      else {
+        const plant = el("button", "btn btn-theme", "Plant delivered");
+        plant.type = "button";
+        plant.addEventListener("click", () => markPlantDelivered(r, n, plant));
+        row.append(plant);
+      }
+    }
+    card.append(row);
+    if (!prizeTx && !r.plantsDelivered?.[n]) {
+      const forfeit = el("button", "btn btn-link btn-xs", `Didn't reply within ${R.CLAIM_DAYS} days`);
+      forfeit.type = "button";
+      forfeit.addEventListener("click", () => forfeitWinner(r, n, forfeit));
+      card.append(forfeit);
+    }
     box.append(card);
   }
   if (winners.length < Number(r.winners)) {
@@ -510,6 +549,12 @@ function openForm(r) {
     document.querySelector(`input[name="f-entry"][value="${r.entryUrl ? "google" : "site"}"]`).checked = true;
     $("f-entry-url").value = r.entryUrl || "";
     $("f-reviewed").checked = Boolean(r.rulesReviewed);
+    document.querySelector(`input[name="f-kind"][value="${R.hasPlant(r) ? "plant" : "zomb"}"]`).checked = true;
+    if (R.hasPlant(r)) $("f-prize").value = "5000";
+    $("f-plant-list").value = (R.hasPlant(r) ? r.plant.choices : R.DEFAULT_PLANTS).join("\n");
+    $("f-plant-value").value = R.hasPlant(r) ? String(r.plant.value) : "20";
+    $("f-plant-pickup").value = r.plant?.pickup || "Rolla, Missouri";
+    document.querySelector(`input[name="f-plant-delivery"][value="${r.plant?.delivery || "both"}"]`).checked = true;
   } else {
     $("raffle-form").reset();
     const opens = new Date(Math.ceil(Date.now() / 3600000) * 3600000).toISOString();
@@ -520,10 +565,24 @@ function openForm(r) {
     $("f-close-time").value = "23:59";
     $("f-draw-date").value = new Date(Date.parse(`${closeDay}T12:00:00Z`) + 86400000).toISOString().slice(0, 10);
     $("f-draw-time").value = "20:00";
+    $("f-plant-list").value = R.DEFAULT_PLANTS.join("\n");
   }
   syncEntryUrl();
+  syncPlant();
   $("step-form").hidden = false;
   $("step-form").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// Plant giveaways (no $ZOMB) ship within the US only, so they're open to US residents.
+const formKind = () => document.querySelector('input[name="f-kind"]:checked').value;
+
+function syncPlant() {
+  const on = formKind() === "plant";
+  $("plant-fields").hidden = !on;
+  $("zomb-prize-group").hidden = on;
+  const anywhere = document.querySelector('input[name="f-elig"][value="anywhere"]');
+  anywhere.disabled = on;
+  if (on) document.querySelector('input[name="f-elig"][value="us"]').checked = true;
 }
 
 function syncEntryUrl() {
@@ -535,13 +594,28 @@ function readForm() {
   if (title.length < 3) throw new Error("Give the raffle a name (at least 3 characters).");
   const winners = Number($("f-winners").value.trim());
   if (!Number.isInteger(winners) || winners < 1 || winners > 100) throw new Error("Winners must be a whole number from 1 to 100.");
-  let prizeEach;
-  try {
-    const wei = ethers.parseUnits($("f-prize").value.trim().replace(/[,\s_]/g, ""), 18);
-    if (wei <= 0n) throw new Error();
-    prizeEach = ethers.formatUnits(wei, 18).replace(/\.0$/, "");
-  } catch {
-    throw new Error("Enter the $ZOMB per winner as a number, like 5000.");
+  const withPlant = formKind() === "plant";
+  let prizeEach = "0";
+  if (!withPlant) {
+    try {
+      const wei = ethers.parseUnits($("f-prize").value.trim().replace(/[,\s_]/g, ""), 18);
+      if (wei <= 0n) throw new Error();
+      prizeEach = ethers.formatUnits(wei, 18).replace(/\.0$/, "");
+    } catch {
+      throw new Error("Enter the $ZOMB per winner as a number, like 5000.");
+    }
+  }
+  let plant = null;
+  if (withPlant) {
+    const choices = [...new Set($("f-plant-list").value.split("\n").map((x) => x.trim().replace(/\s+/g, " ")).filter(Boolean))];
+    if (!choices.length) throw new Error("List at least one plant winners can pick.");
+    if (choices.length > 20 || choices.some((c) => c.length > 40)) throw new Error("Keep the plant list to 20 plants, each under 40 characters.");
+    const value = Number($("f-plant-value").value.trim().replace(/^\$/, ""));
+    if (!Number.isFinite(value) || value <= 0 || value > 1000) throw new Error("Enter the value per plant in dollars, like 20.");
+    const delivery = document.querySelector('input[name="f-plant-delivery"]:checked').value;
+    const pickup = $("f-plant-pickup").value.trim().replace(/\s+/g, " ");
+    if (delivery !== "ship" && pickup.length < 2) throw new Error("Enter where winners pick up their plant.");
+    plant = { choices, value: String(value), delivery, pickup: pickup || "Rolla, Missouri" };
   }
   const at = (prefix, label) => {
     if (!$(`${prefix}-date`).value || !$(`${prefix}-time`).value) throw new Error(`Pick a date and time for "${label}".`);
@@ -553,7 +627,7 @@ function readForm() {
   if (R.ms(closes) <= R.ms(opens)) throw new Error("Entries must close after they open.");
   if (R.ms(drawAt) < R.ms(closes) + R.MIN_GAP_MS) throw new Error("Set the draw at least 1 hour after entries close.");
   if (!editingId && R.ms(closes) <= Date.now()) throw new Error("That closing time has already passed.");
-  const eligibility = document.querySelector('input[name="f-elig"]:checked').value;
+  const eligibility = withPlant ? "us" : document.querySelector('input[name="f-elig"]:checked').value;
   let entryUrl = "";
   if (document.querySelector('input[name="f-entry"]:checked').value === "google") {
     entryUrl = $("f-entry-url").value.trim();
@@ -565,7 +639,7 @@ function readForm() {
     }
     if (!ok) throw new Error("Paste your Google Form's link (it starts with https://).");
   }
-  return { title, winners, prizeEach, opens, closes, drawAt, eligibility, entryUrl, rulesReviewed: $("f-reviewed").checked };
+  return { title, winners, prizeEach, plant, opens, closes, drawAt, eligibility, entryUrl, rulesReviewed: $("f-reviewed").checked };
 }
 
 function saveForm(event) {
@@ -581,6 +655,7 @@ function saveForm(event) {
     const r = data.raffles.find((x) => x.id === editingId);
     if (!r || r.entries) return;
     Object.assign(r, fields);
+    if (!fields.plant) delete r.plant;
     selectedId = r.id;
     $("step-form").hidden = true;
     commit("Saved. Publish (step 3) to update your site.");
@@ -588,6 +663,7 @@ function saveForm(event) {
     const base = `${slugify(fields.title)}-${R.isoToZoned(fields.opens, tz()).date.slice(0, 7)}`;
     let id = base;
     for (let i = 2; data.raffles.some((r) => r.id === id); i++) id = `${base}-${i}`;
+    if (!fields.plant) delete fields.plant;
     data.raffles.push({ id, ...fields, created: new Date().toISOString() });
     selectedId = id;
     $("step-form").hidden = true;
@@ -639,7 +715,7 @@ function lockEntries() {
     r.drawAt = iso;
   }
   r.entries = { lockedAt: new Date().toISOString(), count: preview.list.length, hash: preview.hash, list: preview.list };
-  savePrivate(r.id, { hash: preview.hash, kept: preview.kept.map(({ n, fullName, email, wallet, time }) => ({ n, fullName, email, wallet, time })) });
+  savePrivate(r.id, { hash: preview.hash, kept: preview.kept.map(({ n, fullName, email, wallet, plant, time }) => ({ n, fullName, email, wallet, plant, time })) });
   preview = null;
   $("entries-paste").value = "";
   $("entries-file").value = "";
@@ -790,6 +866,12 @@ async function sendPrize(r, n, walletInput, button) {
   }
 }
 
+function markPlantDelivered(r, n, button) {
+  if (!confirmTap(`plant-${r.id}-${n}`, button, "Tap again: picked up or shipped")) return;
+  r.plantsDelivered = { ...(r.plantsDelivered || {}), [n]: new Date().toISOString() };
+  commit(`Plant for #${n} marked as delivered ✓ Publish (step 3) so the raffle page shows it.`);
+}
+
 function forfeitWinner(r, n, button) {
   if (!confirmTap(`forfeit-${r.id}-${n}`, button, "Tap again: the prize goes to the next alternate")) return;
   const before = new Set(R.currentWinners(r).winners);
@@ -879,7 +961,7 @@ async function loadPrivateAgain() {
     return;
   }
   const old = loadPrivate(r.id) || {};
-  savePrivate(r.id, { ...old, hash: result.hash, kept: result.kept.map(({ n, fullName, email, wallet, time }) => ({ n, fullName, email, wallet, time })) });
+  savePrivate(r.id, { ...old, hash: result.hash, kept: result.kept.map(({ n, fullName, email, wallet, plant, time }) => ({ n, fullName, email, wallet, plant, time })) });
   $("private-paste").value = "";
   renderDraw(r);
   toast("Contact details matched ✓");
@@ -898,6 +980,7 @@ async function init() {
   $("btn-cancel-form").addEventListener("click", () => ($("step-form").hidden = true));
   $("raffle-form").addEventListener("submit", saveForm);
   document.querySelectorAll('input[name="f-entry"]').forEach((input) => input.addEventListener("change", syncEntryUrl));
+  document.querySelectorAll('input[name="f-kind"]').forEach((input) => input.addEventListener("change", syncPlant));
   $("btn-rules-toggle").addEventListener("click", toggleRules);
   document.querySelectorAll('input[name="post-size"]').forEach((input) => input.addEventListener("change", () => renderShare(selected())));
   $("btn-share-post").addEventListener("click", sharePost);

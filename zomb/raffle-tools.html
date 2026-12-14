@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Raffle tools | The Travelling Cheapskate</title>
+<title>Raffles and plant giveaways | The Travelling Cheapskate</title>
 <!-- Owner tool: not linked from the site and kept out of search engines. -->
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
@@ -18,8 +18,8 @@
 		<div class="coin launch-coin" aria-hidden="true">Z</div>
 		<div>
 			<span class="eyebrow">Owner tool</span>
-			<h1>$ZOMB raffles</h1>
-			<p class="muted">Create a free raffle, share it, lock the entries, draw the winners and send the prizes. Every change you make here goes live when you paste it into <code>zomb/raffles.json</code> on GitHub (step 3).</p>
+			<h1>Raffles &amp; plant giveaways</h1>
+			<p class="muted">Create a free $ZOMB raffle or plant giveaway, share it, lock the entries, draw the winners and deliver the prizes. Every change you make here goes live when you paste it into <code>zomb/raffles.json</code> on GitHub (step 3).</p>
 		</div>
 	</header>
 
@@ -37,6 +37,13 @@
 		<h2><span class="num">+</span> <span id="form-title">New raffle</span></h2>
 		<form id="raffle-form" novalidate>
 			<div class="form-group">
+				<label>What are you giving away?</label>
+				<div class="options">
+					<label class="option"><input type="radio" name="f-kind" value="zomb" checked><span><strong>$ZOMB raffle</strong><small>Winners get $ZOMB. Shows on your $ZOMB page.</small></span></label>
+					<label class="option"><input type="radio" name="f-kind" value="plant"><span><strong>Plant giveaway</strong><small>Each winner picks a houseplant from your list. Shows on your plant giveaway page. No crypto involved.</small></span></label>
+				</div>
+			</div>
+			<div class="form-group">
 				<label for="f-title">Raffle name</label>
 				<input class="form-control" id="f-title" maxlength="60" placeholder="e.g. Launch party raffle" autocomplete="off">
 			</div>
@@ -45,9 +52,34 @@
 					<label for="f-winners">Winners</label>
 					<input class="form-control" id="f-winners" inputmode="numeric" value="3" autocomplete="off">
 				</div>
-				<div class="form-group">
+				<div class="form-group" id="zomb-prize-group">
 					<label for="f-prize">$ZOMB per winner</label>
 					<input class="form-control" id="f-prize" inputmode="decimal" value="5000" autocomplete="off">
+				</div>
+			</div>
+			<div id="plant-fields" hidden>
+				<div class="form-group">
+					<label for="f-plant-list">Plants winners can pick from (one per line)</label>
+					<textarea class="form-control" id="f-plant-list" rows="6" autocomplete="off"></textarea>
+				</div>
+				<div class="two-col">
+					<div class="form-group">
+						<label for="f-plant-value">Value per plant (US $)</label>
+						<input class="form-control" id="f-plant-value" inputmode="decimal" value="20" autocomplete="off">
+					</div>
+					<div class="form-group">
+						<label for="f-plant-pickup">Pickup place</label>
+						<input class="form-control" id="f-plant-pickup" value="Rolla, Missouri" autocomplete="off">
+					</div>
+				</div>
+				<div class="form-group">
+					<label>Getting the plant to winners</label>
+					<div class="inline-choices">
+						<label><input type="radio" name="f-plant-delivery" value="both" checked> Pickup or free shipping</label>
+						<label><input type="radio" name="f-plant-delivery" value="pickup"> Pickup only</label>
+						<label><input type="radio" name="f-plant-delivery" value="ship"> Free shipping only</label>
+					</div>
+					<small class="muted">Shipping is within the contiguous US, so plant giveaways are open to US residents only. Some plants can't be mailed to some states (for example, citrus into California).</small>
 				</div>
 			</div>
 			<p class="muted small" id="tz-note"></p>
@@ -74,7 +106,7 @@
 			<div class="form-group">
 				<label>How people enter</label>
 				<div class="options">
-					<label class="option"><input type="radio" name="f-entry" value="site" checked><span><strong>Form on my $ZOMB page</strong><small>Entries arrive by email through Formspree (set it up under Settings). Great for small raffles: the free plan allows 50 submissions a month.</small></span></label>
+					<label class="option"><input type="radio" name="f-entry" value="site" checked><span><strong>Form on my site</strong><small>Entries arrive by email through Formspree (set it up under Settings). Great for small giveaways: the free plan allows 50 submissions a month.</small></span></label>
 					<label class="option"><input type="radio" name="f-entry" value="google"><span><strong>My Google Form</strong><small>Free with no monthly limit, and the answers land in a Google Sheet you can copy from.</small></span></label>
 				</div>
 				<input class="form-control" id="f-entry-url" placeholder="https://forms.gle/…" autocomplete="off" spellcheck="false" hidden>

@@ -65,8 +65,20 @@ const CHIPS = {
   drawn: ["Winners drawn", "is-drawn"],
 };
 
+const SPROUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20h10l-1.2-6H8.2z"/><path d="M12 14V9"/><path d="M12 9c0-3 2-5 5-5 0 3-2 5-5 5z"/><path d="M12 11c0-2.5-1.8-4.2-4.5-4.2 0 2.5 1.8 4.2 4.5 4.2z"/></svg>';
+
 function stub(r) {
   const box = el("div", "ticket-stub");
+  const each = Number(r.winners) === 1 ? "for 1 winner" : `each, for ${r.winners} winners`;
+  if (R.hasPlant(r)) {
+    box.classList.add("is-plant");
+    const icon = el("span", "ticket-plant-icon");
+    icon.innerHTML = SPROUT;
+    box.append(el("span", "ticket-stub-label", "Prize"), icon, el("strong", "ticket-plant", "A plant of your choice"));
+    if (R.hasZomb(r)) box.append(el("span", "ticket-unit", `+ ${R.fmtTokens(r.prizeEach)} $ZOMB`));
+    box.append(el("span", "ticket-winners", each));
+    return box;
+  }
   box.append(
     el("span", "ticket-stub-label", "Prize"),
     el("strong", "ticket-amount", R.fmtTokens(r.prizeEach)),
@@ -99,6 +111,10 @@ function renderTicket(r) {
   const body = el("div", "ticket-body");
   const [chipText, chipClass] = draft ? ["Coming soon", "is-soon"] : CHIPS[status];
   body.append(el("span", `raffle-chip ${chipClass}`, chipText), el("h3", "ticket-title", r.title), datesLine(r, status));
+  if (R.hasPlant(r)) {
+    ticket.classList.add("has-plant");
+    if (status !== "drawn") body.append(plantInfo(r));
+  }
 
   if (draft) {
     body.append(el("p", "", "We're finalizing the rules for this one. Entries open soon, so check back!"));
@@ -124,6 +140,15 @@ function renderTicket(r) {
   body.append(foot);
   ticket.append(stub(r), body);
   return ticket;
+}
+
+function plantInfo(r) {
+  const box = el("div", "raffle-plants");
+  box.append(el("p", "raffle-plants-label", "Winners pick their plant:"));
+  const list = el("ul", "plant-chips");
+  for (const name of r.plant.choices) list.append(el("li", "", name));
+  box.append(list, el("p", "raffle-fine", R.plantDelivery(r)));
+  return box;
 }
 
 // ------------------------------------------------------------------ entering
@@ -158,15 +183,19 @@ function entryForm(r) {
       <div class="form-group"><label for="${e(id("rn"))}">Name</label><input class="form-control" id="${e(id("rn"))}" name="name" autocomplete="name" maxlength="80" required></div>
       <div class="form-group"><label for="${e(id("re"))}">Email</label><input class="form-control" id="${e(id("re"))}" name="email" type="email" autocomplete="email" maxlength="120" required></div>
     </div>
-    <div class="form-group">
+    ${R.hasPlant(r) ? `<div class="form-group">
+      <label for="${e(id("rp"))}">Which plant would you like?</label>
+      <select class="form-control" id="${e(id("rp"))}" name="plant" required><option value="">Choose a plant</option>${r.plant.choices.map((c) => `<option>${e(c)}</option>`).join("")}</select>
+    </div>` : ""}
+    ${R.hasZomb(r) ? `<div class="form-group">
       <label for="${e(id("rw"))}">Base wallet address <small>(optional, starts with 0x)</small></label>
       <input class="form-control" id="${e(id("rw"))}" name="wallet" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="42" placeholder="0x…">
       <small class="muted">No wallet yet? Leave it empty. If you win, we'll help you set one up.</small>
-    </div>
+    </div>` : ""}
     <label class="raffle-check"><input type="checkbox" name="agree" value="yes" required><span>I'm 18 or older, I'm eligible, and I agree to the <a href="${e(rulesHref(r))}" target="_blank" rel="noopener">Official Rules</a>.</span></label>
     <div class="hp-field" aria-hidden="true"><label>Leave this empty<input name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
     <button class="btn btn-coral" type="submit">Enter for free</button>
-    <p class="raffle-fine">One entry per person. No purchase necessary. The entry list shows your first name, last initial and a shortened wallet address. Your email stays private.</p>
+    <p class="raffle-fine">One entry per person. No purchase necessary. The entry list shows your first name and last initial${R.hasZomb(r) ? " (and a shortened wallet address)" : ""}. Your email stays private.</p>
     <div class="form-status" role="status" aria-live="polite" hidden></div>`;
   form.addEventListener("submit", (event) => submitEntry(event, r, form));
   return form;
@@ -186,7 +215,8 @@ async function submitEntry(event, r, form) {
   }
   const name = form.elements.name.value.trim();
   const email = form.elements.email.value.trim();
-  const walletInput = form.elements.wallet.value.trim();
+  const walletInput = (form.elements.wallet?.value || "").trim();
+  const plant = form.elements.plant?.value || "";
   if (walletInput && !ethers.isAddress(walletInput)) {
     show("That wallet address doesn't look right. Check it, or leave it empty for now.", true);
     form.elements.wallet.focus();
@@ -202,7 +232,8 @@ async function submitEntry(event, r, form) {
     const body = [
       `Name: ${name}`,
       `Email: ${email}`,
-      `Base wallet: ${wallet || "(none yet)"}`,
+      ...(R.hasZomb(r) ? [`Base wallet: ${wallet || "(none yet)"}`] : []),
+      ...(plant ? [`Plant: ${plant}`] : []),
       "",
       "I'm 18 or older, I'm eligible, and I agree to the Official Rules.",
     ].join("\n");
@@ -214,11 +245,12 @@ async function submitEntry(event, r, form) {
   const fields = new FormData();
   fields.append("name", name);
   fields.append("email", email);
-  fields.append("wallet", wallet);
+  if (R.hasZomb(r)) fields.append("wallet", wallet);
   fields.append("raffle", r.id);
   fields.append("raffle_title", r.title);
   fields.append("agree", "yes");
-  fields.append("entry_line", [name, email, wallet].filter(Boolean).join(", "));
+  if (plant) fields.append("plant", plant);
+  fields.append("entry_line", [name, email, wallet, plant ? `plant: ${plant}` : ""].filter(Boolean).join(", "));
   fields.append("_subject", `Raffle entry: ${r.title}`);
   const button = form.querySelector('button[type="submit"]');
   button.disabled = true;
@@ -284,11 +316,7 @@ function winnersBlock(r) {
     const who = el("span", "who");
     who.append(el("strong", "", entry.name), el("span", "n", ` #${n}`));
     if (entry.wallet) who.append(el("span", "w", ` · ${entry.wallet}`));
-    const prize = r.prizes?.[n];
-    const explorer = window.ZOMB_CONFIG?.chain?.explorer;
-    const state = prize ? (explorer ? link(`${explorer}/tx/${prize}`, "Prize sent ✓") : el("span", "", "Prize sent ✓")) : el("span", "pending", "Prize pending");
-    state.classList.add("prize-state");
-    li.append(who, state);
+    li.append(who, prizeState(r, n));
     list.append(li);
   }
   box.append(list);
@@ -298,6 +326,23 @@ function winnersBlock(r) {
   meta.append("Drawn with ", link(R.blockLink(r.draw.block), `Base block ${r.draw.block}`), ` (hash ${r.draw.blockHash.slice(0, 10)}…${r.draw.blockHash.slice(-6)}).`);
   box.append(meta);
   return box;
+}
+
+function prizeState(r, n) {
+  const explorer = window.ZOMB_CONFIG?.chain?.explorer;
+  const tx = r.prizes?.[n];
+  const zombBit = () => (tx ? (explorer ? link(`${explorer}/tx/${tx}`, "$ZOMB sent ✓") : el("span", "", "$ZOMB sent ✓")) : el("span", "", "$ZOMB pending"));
+  let state;
+  if (!R.hasPlant(r)) {
+    state = tx ? (explorer ? link(`${explorer}/tx/${tx}`, "Prize sent ✓") : el("span", "", "Prize sent ✓")) : el("span", "pending", "Prize pending");
+  } else {
+    state = el("span");
+    state.append(el("span", "", r.plantsDelivered?.[n] ? "Plant delivered ✓" : "Plant pending"));
+    if (R.hasZomb(r)) state.append(" · ", zombBit());
+    if (!r.plantsDelivered?.[n] || (R.hasZomb(r) && !tx)) state.classList.add("pending");
+  }
+  state.classList.add("prize-state");
+  return state;
 }
 
 function checkBlock(r) {
@@ -348,8 +393,11 @@ function howItWorks() {
 // ------------------------------------------------------------------ start
 
 function render() {
-  const raffles = R.publicRaffles(data);
+  // The plant giveaway page shows plant giveaways (data-kind="plant"); the $ZOMB page shows $ZOMB raffles (data-kind="zomb").
+  const kind = $("raffles").dataset.kind;
+  const raffles = R.publicRaffles(data).filter((r) => (kind === "plant" ? R.hasPlant(r) : kind === "zomb" ? !R.hasPlant(r) : true));
   $("raffles").hidden = raffles.length === 0;
+  if ($("raffles-empty")) $("raffles-empty").hidden = raffles.length > 0;
   $("raffle-list").replaceChildren(...raffles.map(renderTicket));
 }
 
@@ -367,6 +415,7 @@ async function init() {
   try {
     data = await R.loadRaffles();
   } catch {
+    if ($("raffles-empty")) $("raffles-empty").hidden = false;
     return; // no raffles file: the section stays hidden
   }
   render();

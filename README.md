@@ -10,8 +10,9 @@ budget travel guides, videos, an About page, and the free $ZOMB community token.
 | Home | `index.html` |
 | Destinations (Valencia, Tangier, Lisbon, Oslo) | `destinations.html` |
 | About me | `about.html` |
-| $ZOMB (token details, free raffles, giveaways, payments, donations) | `zomb.html` |
-| Official Rules for $ZOMB raffles | `raffle-rules.html` |
+| Free plant giveaway (winners pick a houseplant) | `plant-giveaway.html` |
+| $ZOMB (token details, free $ZOMB raffles, giveaways, payments, donations) | `zomb.html` |
+| Official Rules for plant giveaways and $ZOMB raffles | `raffle-rules.html` |
 | Contact + private message form | `contact.html` |
 | Photo and font credits | `credits.html` |
 | "Page not found" page | `404.html` |
@@ -22,7 +23,8 @@ budget travel guides, videos, an About page, and the free $ZOMB community token.
   tests and launch scripts are in `zombtoken/`. See `zombtoken/README.md`.
 - Two owner tools live in `zomb/` and aren't linked from the site (bookmark them on your phone):
   `zomb/launch.html` launches $ZOMB from MetaMask's built-in browser, and `zomb/raffle-tools.html`
-  runs free raffles. See `RAFFLE-GUIDE.md`.
+  runs free plant giveaways and $ZOMB raffles. See `RAFFLE-GUIDE.md`.
+- `sitemap.xml` and the search and share tags on every page help Google find the site. See `SEO-GUIDE.md`.
 - The old addresses `courses.html`, `portfolio.html` and `pricing.html` forward to the new pages,
   so existing links keep working.
 
@@ -38,7 +40,7 @@ city or placeholder photos, remove them from `credits.html`.
 
 See `SETUP-MESSAGES.md` to connect the Contact page's private message form to your own inbox.
 
-## Free raffles
+## Free plant giveaways and $ZOMB raffles
 
-See `RAFFLE-GUIDE.md`: how to run a raffle from your phone, how the draw stays fair, and a checklist for
+See `RAFFLE-GUIDE.md`: how to run either kind from your phone, how the draw stays fair, and a checklist for
 the people reviewing the Official Rules.

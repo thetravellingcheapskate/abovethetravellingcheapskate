@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch $ZOMB | The Travelling Cheapskate</title>
+<!-- Owner tool: not linked from the site and kept out of search engines. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="zomb.css">
+<link rel="stylesheet" href="launch.css">
+</head>
+<body>
+<main class="launch container">
+	<header class="launch-head">
+		<div class="coin launch-coin" aria-hidden="true">Z</div>
+		<div>
+			<span class="eyebrow">Owner tool</span>
+			<h1>Launch $ZOMB</h1>
+			<p class="muted">Launch the token from your phone. Open this page in MetaMask's built-in browser (MetaMask app &rarr; Browser), then follow the steps. Your wallet asks you to confirm each transaction.</p>
+		</div>
+	</header>
+
+	<section class="card launch-step" id="step-wallet">
+		<h2><span class="num">1</span> Connect your wallet</h2>
+		<p id="wallet-status" class="muted">Looking for a wallet&hellip;</p>
+		<button type="button" class="btn btn-theme" id="btn-connect">Connect wallet</button>
+	</section>
+
+	<section class="card launch-step" id="step-network">
+		<h2><span class="num">2</span> Choose where to launch</h2>
+		<div class="options" role="radiogroup" aria-label="Network">
+			<label class="option"><input type="radio" name="net" value="84532" checked><span><strong>Test run</strong> on Base Sepolia<small>Uses free test ETH from a faucet (Coinbase Developer Platform and Alchemy both have one). Nothing here is real, so it's a safe rehearsal.</small></span></label>
+			<label class="option"><input type="radio" name="net" value="8453"><span><strong>Real launch</strong> on Base<small>Costs a few cents in ETH. Keep about $10 of ETH on Base in this wallet to be safe.</small></span></label>
+			<label class="option" id="opt-local" hidden><input type="radio" name="net" value="31337"><span><strong>Local test chain</strong><small>For developers testing this page.</small></span></label>
+		</div>
+		<p id="network-status" class="muted"></p>
+		<button type="button" class="btn btn-default" id="btn-switch" disabled>Switch my wallet to this network</button>
+	</section>
+
+	<section class="card launch-step" id="step-settings">
+		<h2><span class="num">3</span> Settings</h2>
+		<div class="form-group">
+			<label for="cap">Maximum supply ($ZOMB)</label>
+			<input class="form-control" id="cap" inputmode="numeric" value="1000000000" autocomplete="off">
+			<small class="muted">Fixed forever: nobody can ever create more than this.</small>
+		</div>
+		<div class="form-group">
+			<label for="initial">Starting supply, sent to your wallet ($ZOMB)</label>
+			<input class="form-control" id="initial" inputmode="numeric" value="100000000" autocomplete="off">
+			<small class="muted">You can create more later for giveaways, up to the maximum.</small>
+		</div>
+		<div class="form-group">
+			<label for="treasury">Wallet that receives on-site payments <small>(optional)</small></label>
+			<input class="form-control" id="treasury" placeholder="Leave empty to use this wallet" autocomplete="off" spellcheck="false">
+		</div>
+		<div class="form-group">
+			<label for="goal">Donation goal in ETH <small>(optional)</small></label>
+			<input class="form-control" id="goal" inputmode="decimal" placeholder="e.g. 0.5" autocomplete="off">
+		</div>
+		<div class="form-group">
+			<label for="goal-label">The goal is for&hellip;</label>
+			<input class="form-control" id="goal-label" value="our next trip" maxlength="60" autocomplete="off">
+		</div>
+	</section>
+
+	<section class="card launch-step" id="step-launch">
+		<h2><span class="num">4</span> Launch</h2>
+		<p>You'll confirm three transactions, one for each part of $ZOMB. Keep this page open until all three are done.</p>
+		<ol class="progress" id="progress">
+			<li data-key="token"><span class="label">ZombToken</span><span class="state">Waiting</span></li>
+			<li data-key="airdrop"><span class="label">Giveaways</span><span class="state">Waiting</span></li>
+			<li data-key="donations"><span class="label">Donations</span><span class="state">Waiting</span></li>
+		</ol>
+		<p id="resume-note" class="zomb-banner" hidden></p>
+		<div class="btn-row">
+			<button type="button" class="btn btn-coral" id="btn-launch" disabled>Launch $ZOMB</button>
+			<button type="button" class="btn btn-link" id="btn-reset" hidden>Start over on this network</button>
+		</div>
+	</section>
+
+	<section class="card launch-step" id="step-publish" hidden>
+		<h2><span class="num">5</span> Put it on your website</h2>
+		<p id="test-note" class="zomb-banner zomb-banner-warn" hidden>This was a test run. If you paste this config, your live site will show the test token, so only do that to try things out. Paste the config from your real launch on Base afterwards.</p>
+		<ol class="publish-steps">
+			<li>Tap <strong>Copy config</strong>.</li>
+			<li>Tap <strong>Open config.js on GitHub</strong>, sign in if asked, then tap the pencil (Edit).</li>
+			<li>Select everything in the file, paste, and tap <strong>Commit changes</strong>.</li>
+			<li>In a minute or two, your $ZOMB page switches from "Launching soon" to live.</li>
+		</ol>
+		<textarea class="form-control code-out" id="config-out" readonly aria-label="Website config"></textarea>
+		<div class="btn-row">
+			<button type="button" class="btn btn-theme" id="btn-copy-config">Copy config</button>
+			<a class="btn btn-default" id="link-github" href="https://github.com/thetravellingcheapskate/abovethetravellingcheapskate/edit/main/zomb/config.js" target="_blank" rel="noopener">Open config.js on GitHub</a>
+		</div>
+		<details class="later">
+			<summary>For later, on a computer</summary>
+			<p>Save this as <code>zombtoken/deployments/<span id="deploy-name">base</span>.json</code>. The giveaway scripts read it.</p>
+			<textarea class="form-control code-out" id="deploy-out" readonly aria-label="Deployment record"></textarea>
+			<button type="button" class="btn btn-default btn-sm" id="btn-copy-deploy">Copy deployment record</button>
+			<p style="margin-top:16px">To publish the source code on Basescan, run these in the <code>zombtoken</code> folder (needs an Etherscan API key in <code>.env</code>):</p>
+			<pre class="code-out" id="verify-out"></pre>
+		</details>
+	</section>
+
+	<p class="muted small launch-foot">This page only talks to your wallet and the public Base network. It never sees your private key or recovery phrase. <a href="../zomb.html">Back to the $ZOMB page</a></p>
+</main>
+
+<div id="toast" class="zomb-status" role="status" aria-live="polite" hidden></div>
+<script type="module" src="launch.js"></script>
+</body>
+</html>

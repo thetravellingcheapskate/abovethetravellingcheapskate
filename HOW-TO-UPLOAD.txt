@@ -1,22 +1,74 @@
-HOW TO UPLOAD THIS UPDATE TO GITHUB (about 5 minutes)
+ONE BIG UPDATE: $ZOMB PHONE LAUNCHER + FREE RAFFLES
+==================================================
 
-1. Unzip this file. You'll get a folder named "travelling-cheapskate-update".
-2. On github.com, open your repository: thetravellingcheapskate/abovethetravellingcheapskate
-3. Click "Add file", then "Upload files".
-4. Open the unzipped folder, select everything inside it (the files AND the folders
-   assets, zomb and zombtoken) and DRAG it all onto the GitHub page.
-   Files with the same name replace the old ones. You can leave out this HOW-TO-UPLOAD.txt.
-5. Scroll down, type a short message such as "New website design and $ZOMB",
-   keep "Commit directly to the main branch" selected, and click "Commit changes".
-6. Wait a minute or two, then open
-   https://thetravellingcheapskate.github.io/abovethetravellingcheapskate/
-   If you still see the old site, refresh with Ctrl+Shift+R (Cmd+Shift+R on a Mac).
+What's new
+----------
+- Phone launcher for $ZOMB (zomb/launch.html). It's included again here, so you don't need the
+  separate launcher zip.
+- Free raffles:
+    * a raffle ticket with an entry form on the $ZOMB page
+    * an Official Rules page (raffle-rules.html), marked as a draft until you say it's reviewed
+    * owner tools to create raffles, lock the entries, draw winners fairly and send prizes
+      (zomb/raffle-tools.html)
+    * a post maker: a feed image, a story image and a caption for Instagram, TikTok or YouTube
+- A "Free raffle" ribbon on the home page whenever a raffle is open.
+- RAFFLE-GUIDE.md: how to run a raffle, plus a checklist for your lawyer friends.
+
+
+1. Upload (on a computer, about 3 minutes)
+------------------------------------------
+1. Unzip this file and open the "travelling-cheapskate-big-update" folder.
+2. On github.com, open thetravellingcheapskate/abovethetravellingcheapskate and click
+   "Add file" > "Upload files".
+3. Select EVERYTHING inside the folder (all the files and folders, not the folder itself) and drag
+   it onto the page. Wait until every file shows in the list.
+4. Click "Commit changes". GitHub only changes the files that are different.
+5. Give the site a minute or two to update.
+
+This zip leaves out zomb/config.js and zomb/airdrops/index.json on purpose. GitHub already has them
+from your last upload, and your launch and giveaways write to them, so an update never resets them.
+
+On a phone instead: upload only the new and changed files, folder by folder (on GitHub, open the
+folder, then Add file > Upload files; if you don't see "Add file", switch your browser to
+"Desktop site"):
+  main folder:  index.html, zomb.html, raffle-rules.html, README.md, SETUP-MESSAGES.md, RAFFLE-GUIDE.md
+  assets/css:   site.css
+  assets/js:    site.js
+  zomb:         launch.html, launch.js, launch.css, launch-contracts.json,
+                raffles.json, raffle-core.js, raffle.js, raffle.css, raffle-rules.js,
+                raffle-rules-template.html, raffle-tools.html, raffle-tools.js, raffle-post.js
+  zombtoken:    README.md
+
+
+2. Check that it worked
+-----------------------
+- The home page and the $ZOMB page look like before. The raffle section only appears once you
+  publish a raffle.
+- This page shows sample Official Rules. Send it to your lawyer friends ("Print or save as PDF"):
+  https://thetravellingcheapskate.github.io/abovethetravellingcheapskate/raffle-rules.html
+
+
+3. Bookmark your two owner tools (they aren't linked from the site)
+-------------------------------------------------------------------
+Launch $ZOMB (open it in MetaMask's built-in browser):
+  https://thetravellingcheapskate.github.io/abovethetravellingcheapskate/zomb/launch.html
+  Do a test run on Base Sepolia first, then the real launch on Base with about $10 of ETH in the
+  wallet. Then paste the config it gives you into zomb/config.js on GitHub.
+
+Raffles (works in any browser):
+  https://thetravellingcheapskate.github.io/abovethetravellingcheapskate/zomb/raffle-tools.html
+  Use MetaMask's built-in browser only for posting the fingerprint and sending prizes.
+
+
+4. Your first raffle
+--------------------
+Follow RAFFLE-GUIDE.md. In short: get the rules reviewed > create the raffle > publish > share the
+post > lock the entries after they close > draw > email the winners > send the prizes.
+
 
 Good to know
-- This update has about 50 files; GitHub accepts up to 100 per upload.
-- zombtoken/.gitignore and zombtoken/.env.example start with a dot, so your computer may hide them.
-  If they don't upload, nothing breaks.
-- The old template folders (css, js, fonts, img) and readme.txt aren't used by the new design.
-  You can delete them on GitHub later, or leave them. Either way is fine.
-- Private messages: follow SETUP-MESSAGES.md (2 minutes) to get your private inbox.
-- $ZOMB: the page shows "Launching soon" until you deploy. Steps are in zombtoken/README.md.
+------------
+- Raffles are free to enter. Never charge for entries or ask people to buy anything.
+- Entrants' email addresses stay on your phone. They never go into raffles.json or onto the site.
+- The tools never see your private key or recovery phrase. Never type your recovery phrase into
+  any website, these ones included.

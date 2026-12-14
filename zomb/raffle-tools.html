@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raffle tools | The Travelling Cheapskate</title>
+<!-- Owner tool: not linked from the site and kept out of search engines. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="zomb.css">
+<link rel="stylesheet" href="launch.css">
+<link rel="stylesheet" href="raffle.css">
+</head>
+<body>
+<main class="launch container raffle-tools">
+	<header class="launch-head">
+		<div class="coin launch-coin" aria-hidden="true">Z</div>
+		<div>
+			<span class="eyebrow">Owner tool</span>
+			<h1>$ZOMB raffles</h1>
+			<p class="muted">Create a free raffle, share it, lock the entries, draw the winners and send the prizes. Every change you make here goes live when you paste it into <code>zomb/raffles.json</code> on GitHub (step 3).</p>
+		</div>
+	</header>
+
+	<!-- 1. Pick or create a raffle -->
+	<section class="card launch-step" id="step-list">
+		<h2><span class="num">1</span> Your raffles</h2>
+		<p id="data-status" class="status-line muted">Loading&hellip;</p>
+		<div class="options raffle-options" id="raffle-options" role="radiogroup" aria-label="Raffles"></div>
+		<p id="no-raffles" class="muted" hidden>No raffles yet. Create your first one.</p>
+		<button type="button" class="btn btn-default" id="btn-new">+ New raffle</button>
+	</section>
+
+	<!-- New raffle / edit details -->
+	<section class="card launch-step" id="step-form" hidden>
+		<h2><span class="num">+</span> <span id="form-title">New raffle</span></h2>
+		<form id="raffle-form" novalidate>
+			<div class="form-group">
+				<label for="f-title">Raffle name</label>
+				<input class="form-control" id="f-title" maxlength="60" placeholder="e.g. Launch party raffle" autocomplete="off">
+			</div>
+			<div class="two-col">
+				<div class="form-group">
+					<label for="f-winners">Winners</label>
+					<input class="form-control" id="f-winners" inputmode="numeric" value="3" autocomplete="off">
+				</div>
+				<div class="form-group">
+					<label for="f-prize">$ZOMB per winner</label>
+					<input class="form-control" id="f-prize" inputmode="decimal" value="5000" autocomplete="off">
+				</div>
+			</div>
+			<p class="muted small" id="tz-note"></p>
+			<fieldset class="form-group">
+				<label>Entries open</label>
+				<div class="two-col"><input class="form-control" type="date" id="f-open-date" aria-label="Opening date"><input class="form-control" type="time" id="f-open-time" aria-label="Opening time"></div>
+			</fieldset>
+			<fieldset class="form-group">
+				<label>Entries close</label>
+				<div class="two-col"><input class="form-control" type="date" id="f-close-date" aria-label="Closing date"><input class="form-control" type="time" id="f-close-time" aria-label="Closing time"></div>
+			</fieldset>
+			<fieldset class="form-group">
+				<label>Draw</label>
+				<div class="two-col"><input class="form-control" type="date" id="f-draw-date" aria-label="Draw date"><input class="form-control" type="time" id="f-draw-time" aria-label="Draw time"></div>
+				<small class="muted">At least 1 hour after entries close, so you have time to post the entry list first.</small>
+			</fieldset>
+			<div class="form-group">
+				<label>Who can enter</label>
+				<div class="options">
+					<label class="option"><input type="radio" name="f-elig" value="us" checked><span><strong>US residents, 18+</strong><small>The safest starting point.</small></span></label>
+					<label class="option"><input type="radio" name="f-elig" value="anywhere"><span><strong>Anyone 18+, where it's allowed</strong><small>Ask your lawyer friends first: other countries have their own rules.</small></span></label>
+				</div>
+			</div>
+			<div class="form-group">
+				<label>How people enter</label>
+				<div class="options">
+					<label class="option"><input type="radio" name="f-entry" value="site" checked><span><strong>Form on my $ZOMB page</strong><small>Entries arrive by email through Formspree (set it up under Settings). Great for small raffles: the free plan allows 50 submissions a month.</small></span></label>
+					<label class="option"><input type="radio" name="f-entry" value="google"><span><strong>My Google Form</strong><small>Free with no monthly limit, and the answers land in a Google Sheet you can copy from.</small></span></label>
+				</div>
+				<input class="form-control" id="f-entry-url" placeholder="https://forms.gle/…" autocomplete="off" spellcheck="false" hidden>
+			</div>
+			<label class="raffle-check"><input type="checkbox" id="f-reviewed"><span>The Official Rules for this raffle have been reviewed (for example by my lawyer friends). Until this is ticked, the raffle shows as "coming soon" and takes no entries.</span></label>
+			<div class="btn-row">
+				<button type="submit" class="btn btn-coral" id="btn-save-raffle">Add raffle</button>
+				<button type="button" class="btn btn-link" id="btn-cancel-form">Cancel</button>
+			</div>
+		</form>
+	</section>
+
+	<!-- 2. Run the selected raffle -->
+	<section class="card launch-step" id="step-manage" hidden>
+		<h2><span class="num">2</span> <span id="manage-title">Run the raffle</span></h2>
+		<p id="manage-summary" class="muted"></p>
+		<div class="btn-row"><button type="button" class="btn btn-default btn-sm" id="btn-edit">Edit details</button></div>
+
+		<div class="tool-block" id="block-rules">
+			<h3>Official Rules</h3>
+			<p id="rules-state" class="status-line"></p>
+			<div class="btn-row">
+				<a class="btn btn-default" id="link-rules" target="_blank" rel="noopener">Open the rules</a>
+				<button type="button" class="btn btn-theme" id="btn-rules-toggle">Mark rules as reviewed</button>
+			</div>
+		</div>
+
+		<div class="tool-block" id="block-share">
+			<h3>Share it</h3>
+			<p class="muted small">A post image and caption for Instagram, TikTok or YouTube. Publish the raffle (step 3) before you share it, so the link works.</p>
+			<div class="inline-choices" role="radiogroup" aria-label="Image size">
+				<label><input type="radio" name="post-size" value="feed" checked> Feed post (4:5)</label>
+				<label><input type="radio" name="post-size" value="story"> Story (9:16)</label>
+			</div>
+			<div class="post-preview"><img id="post-img" alt="Raffle post preview"></div>
+			<div class="btn-row">
+				<button type="button" class="btn btn-theme" id="btn-share-post">Share image</button>
+				<a class="btn btn-default" id="link-download-post" download="zomb-raffle.png">Download image</a>
+			</div>
+			<label for="caption-out" style="margin-top:14px">Caption</label>
+			<textarea class="form-control code-out" id="caption-out" readonly></textarea>
+			<button type="button" class="btn btn-default" id="btn-copy-caption">Copy caption</button>
+		</div>
+
+		<div class="tool-block" id="block-entries">
+			<h3>Lock the entries</h3>
+			<p id="entries-state" class="status-line"></p>
+			<div id="entries-input" hidden>
+				<div id="redraw-time" class="zomb-banner zomb-banner-warn" hidden>
+					<p>The draw time has already passed, so pick a new one at least 1 hour from now. It will show on the raffle page.</p>
+					<div class="two-col"><input class="form-control" type="date" id="f-redraw-date" aria-label="New draw date"><input class="form-control" type="time" id="f-redraw-time" aria-label="New draw time"></div>
+				</div>
+				<label for="entries-paste">Paste the entries</label>
+				<textarea class="form-control paste-box" id="entries-paste" placeholder="Paste rows from your Google Sheet, or one entry per line:&#10;Maria Gonzalez, maria@example.com, 0x…"></textarea>
+				<p class="muted small">From a Google Form: open the answers sheet, select the rows (with the header row) and copy. From the form on your site: copy each entry's line from your Formspree emails. Or pick a CSV file:</p>
+				<input type="file" id="entries-file" accept=".csv,.tsv,.txt,.json,text/csv,text/plain,application/json">
+				<div class="btn-row" style="margin-top:12px"><button type="button" class="btn btn-theme" id="btn-check-entries">Check entries</button></div>
+			</div>
+			<div id="entries-preview" hidden>
+				<p id="preview-summary"></p>
+				<ul class="removed-list" id="preview-removed"></ul>
+				<ul class="removed-list" id="preview-notes"></ul>
+				<div class="table-scroll"><table class="entries-table"><thead><tr><th>#</th><th>Shown as</th><th>Email (private)</th><th>Wallet</th></tr></thead><tbody id="preview-rows"></tbody></table></div>
+				<div class="btn-row">
+					<button type="button" class="btn btn-coral" id="btn-lock">Lock the entry list</button>
+					<button type="button" class="btn btn-link" id="btn-edit-entries">Change the pasted entries</button>
+				</div>
+			</div>
+			<div id="entries-locked" hidden>
+				<div class="btn-row">
+					<button type="button" class="btn btn-default" id="btn-download-private">Download private list (CSV)</button>
+					<button type="button" class="btn btn-link" id="btn-unlock">Undo the lock</button>
+				</div>
+				<div id="fingerprint-box" class="tool-block">
+					<h3>Extra proof (optional)</h3>
+					<p id="fingerprint-state" class="muted small"></p>
+					<button type="button" class="btn btn-default" id="btn-fingerprint">Post the fingerprint on Base</button>
+				</div>
+			</div>
+		</div>
+
+		<div class="tool-block" id="block-draw">
+			<h3>Draw the winners</h3>
+			<p id="draw-state" class="status-line"></p>
+			<button type="button" class="btn btn-coral" id="btn-draw" hidden>Draw the winners</button>
+			<div id="private-missing" class="zomb-banner" hidden>
+				<p>The winners' contact details aren't saved in this browser. Paste the same entries you locked to see them here.</p>
+				<textarea class="form-control paste-box" id="private-paste" aria-label="Paste the same entries again"></textarea>
+				<button type="button" class="btn btn-default btn-sm" id="btn-private-load">Show contact details</button>
+			</div>
+			<div id="winners-box"></div>
+		</div>
+
+		<details class="later">
+			<summary>Delete this raffle</summary>
+			<p class="muted small">Removes it from your site once you publish. Use this for test raffles, not for raffles people have entered.</p>
+			<button type="button" class="btn btn-default btn-sm" id="btn-delete">Delete this raffle</button>
+		</details>
+	</section>
+
+	<!-- 3. Publish -->
+	<section class="card launch-step" id="step-publish">
+		<h2><span class="num">3</span> Publish your changes</h2>
+		<p id="publish-state" class="status-line"></p>
+		<ol class="publish-steps">
+			<li>Tap <strong>Copy raffles.json</strong>.</li>
+			<li>Tap <strong>Open raffles.json on GitHub</strong>, sign in if asked, then tap the pencil (Edit).</li>
+			<li>Select everything in the file, paste, and tap <strong>Commit changes</strong>.</li>
+			<li>Your $ZOMB page updates in a minute or two.</li>
+		</ol>
+		<textarea class="form-control code-out" id="json-out" readonly aria-label="raffles.json"></textarea>
+		<div class="btn-row">
+			<button type="button" class="btn btn-theme" id="btn-copy-json">Copy raffles.json</button>
+			<a class="btn btn-default" id="link-github-json" target="_blank" rel="noopener">Open raffles.json on GitHub</a>
+		</div>
+	</section>
+
+	<!-- Settings -->
+	<section class="card launch-step" id="step-settings">
+		<details>
+			<summary><strong>Settings</strong>: entry form and sponsor details</summary>
+			<div class="form-group" style="margin-top:16px">
+				<label for="s-endpoint">Formspree form link</label>
+				<input class="form-control" id="s-endpoint" placeholder="https://formspree.io/f/abcdwxyz" autocomplete="off" spellcheck="false">
+				<small class="muted">The same kind of link as your contact form (see SETUP-MESSAGES.md). Until you add it, the entry form opens people's email app instead.</small>
+			</div>
+			<div class="form-group"><label for="s-name">Sponsor name (shown in the rules)</label><input class="form-control" id="s-name" autocomplete="off"></div>
+			<div class="form-group"><label for="s-email">Sponsor email</label><input class="form-control" id="s-email" type="email" autocomplete="off"></div>
+			<div class="form-group"><label for="s-address">Sponsor mailing address <small>(optional, ask your lawyer friends)</small></label><input class="form-control" id="s-address" autocomplete="off"></div>
+			<div class="two-col">
+				<div class="form-group"><label for="s-law">Governing law (state)</label><input class="form-control" id="s-law" autocomplete="off"></div>
+				<div class="form-group"><label for="s-tz">Time zone</label><input class="form-control" id="s-tz" autocomplete="off" spellcheck="false"></div>
+			</div>
+			<button type="button" class="btn btn-theme" id="btn-save-settings">Save settings</button>
+		</details>
+	</section>
+
+	<p class="muted small launch-foot">This page runs in your browser. Entrants' emails stay on this device unless you download them, and they are never put in raffles.json. Your wallet is only used when you post a fingerprint or send a prize. <a href="../zomb.html#raffles">Back to the $ZOMB page</a></p>
+</main>
+
+<div id="toast" class="zomb-status" role="status" aria-live="polite" hidden></div>
+<script src="config.js"></script>
+<script type="module" src="raffle-tools.js"></script>
+</body>
+</html>

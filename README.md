@@ -10,15 +10,19 @@ budget travel guides, videos, an About page, and the free $ZOMB community token.
 | Home | `index.html` |
 | Destinations (Valencia, Tangier, Lisbon, Oslo) | `destinations.html` |
 | About me | `about.html` |
-| $ZOMB (token details, giveaways, payments, donations) | `zomb.html` |
+| $ZOMB (token details, free raffles, giveaways, payments, donations) | `zomb.html` |
+| Official Rules for $ZOMB raffles | `raffle-rules.html` |
 | Contact + private message form | `contact.html` |
 | Photo and font credits | `credits.html` |
 | "Page not found" page | `404.html` |
 
 - Styles and scripts for every page: `assets/css/site.css` and `assets/js/site.js`.
   Fonts (Fraunces and Inter, SIL Open Font License) are in `assets/fonts`.
-- The $ZOMB page uses `zomb/` (page script, settings and giveaway lists). The smart contracts,
+- The $ZOMB page uses `zomb/` (page script, settings, giveaway lists and raffles). The smart contracts,
   tests and launch scripts are in `zombtoken/`. See `zombtoken/README.md`.
+- Two owner tools live in `zomb/` and aren't linked from the site (bookmark them on your phone):
+  `zomb/launch.html` launches $ZOMB from MetaMask's built-in browser, and `zomb/raffle-tools.html`
+  runs free raffles. See `RAFFLE-GUIDE.md`.
 - The old addresses `courses.html`, `portfolio.html` and `pricing.html` forward to the new pages,
   so existing links keep working.
 
@@ -33,3 +37,8 @@ city or placeholder photos, remove them from `credits.html`.
 ## Private messages
 
 See `SETUP-MESSAGES.md` to connect the Contact page's private message form to your own inbox.
+
+## Free raffles
+
+See `RAFFLE-GUIDE.md`: how to run a raffle from your phone, how the draw stays fair, and a checklist for
+the people reviewing the Official Rules.

@@ -39,7 +39,23 @@ The Solidity compiler comes bundled (the `solc` npm package), so nothing else ne
 Copy `.env.example` to `.env` and fill it in. Use a **new wallet only for deploying $ZOMB**.
 Its private key controls minting, so keep `.env` private (it's git-ignored) and never paste the key anywhere else.
 
-## Launch
+## Launch from your phone (no computer needed)
+
+1. Upload the site to GitHub as usual, including `zomb/launch.html`, `zomb/launch.js`, `zomb/launch.css`
+   and `zomb/launch-contracts.json`.
+2. On your phone, open the MetaMask app, tap **Browser**, and go to
+   `https://thetravellingcheapskate.github.io/abovethetravellingcheapskate/zomb/launch.html`.
+3. Do a **Test run** on Base Sepolia first (free test ETH from a faucet), then the **Real launch** on Base with
+   about $10 of ETH on Base in that wallet. Each launch asks you to confirm 3 transactions.
+4. Tap **Copy config**, open `zomb/config.js` on GitHub, tap the pencil, replace everything with the copied text,
+   and commit. The $ZOMB page goes live in a minute or two.
+
+The launch page is not linked from the site and asks search engines not to list it. It only talks to your wallet:
+it never sees your private key or recovery phrase. The contracts it launches are the same compiled code
+that `npm test` checks (Solidity 0.8.28, optimizer on, 200 runs), so you can publish the source on Basescan later
+with the commands it shows under "For later, on a computer".
+
+## Launch from a computer
 
 1. **Test network first.** Get free Base Sepolia test ETH from a faucet (Coinbase Developer Platform and Alchemy both run one), then:
    ```bash

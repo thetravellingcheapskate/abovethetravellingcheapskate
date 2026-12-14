@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "updated": null,
+  "formEndpoint": "https://formspree.io/f/YOUR_FORM_ID",
+  "sponsor": {
+    "name": "Daniel Cortazar (The Travelling Cheapskate)",
+    "email": "thetravellingcheapskate@gmail.com",
+    "address": "",
+    "governingLaw": "Missouri",
+    "timeZone": "America/Chicago"
+  },
+  "raffles": []
+}

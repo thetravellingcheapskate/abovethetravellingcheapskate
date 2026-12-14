@@ -1,0 +1,45 @@
+/* Launch page (owner tool). Builds on assets/css/site.css and zomb/zomb.css. */
+.launch { max-width: 640px; padding-top: 28px; padding-bottom: 120px; }
+.launch-head { display: flex; gap: 20px; align-items: center; margin-bottom: 24px; }
+.launch-head h1 { font-size: clamp(2rem, 7vw, 2.6rem); margin-bottom: 8px; }
+.launch-head .eyebrow { margin-bottom: 6px; }
+.launch-coin { width: 84px; height: 84px; flex: 0 0 84px; font-size: 40px; box-shadow: inset 0 0 0 5px rgba(255, 255, 255, 0.35), inset 0 0 0 8px #0c6e5b, 0 10px 24px rgba(20, 160, 133, 0.3); }
+@media (max-width: 480px) { .launch-head { flex-direction: column; align-items: flex-start; } }
+
+.launch-step { margin-bottom: 18px; padding: 22px; }
+.launch-step h2 { font-size: 1.35rem; display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.launch-step .num {
+	display: inline-flex; align-items: center; justify-content: center; flex: 0 0 32px;
+	width: 32px; height: 32px; border-radius: 50%; background: var(--teal-deep); color: #fff; font: 800 1rem/1 var(--serif);
+}
+.launch-step.is-done .num { background: var(--teal); }
+.launch-step .btn { width: 100%; }
+.launch-step .btn-row .btn { flex: 1 1 200px; }
+.launch-step small { display: block; font-weight: 400; margin-top: 4px; }
+
+.options { display: grid; gap: 10px; margin-bottom: 14px; }
+.option {
+	display: flex; gap: 12px; align-items: flex-start; padding: 14px; margin: 0;
+	border: 1.5px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; font-weight: 400;
+}
+.option input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--teal-deep); flex: 0 0 auto; }
+.option:has(input:checked) { border-color: var(--teal-deep); background: var(--teal-wash); }
+.option small { color: var(--muted); }
+
+.progress { list-style: none; padding: 0; margin: 0 0 16px; counter-reset: none; }
+.progress li { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.progress li:first-child { border-top: none; }
+.progress .label { font-weight: 700; }
+.progress .state { font-size: 0.88rem; color: var(--muted); text-align: right; overflow-wrap: anywhere; }
+.progress li.is-active .state { color: var(--coral); font-weight: 600; }
+.progress li.is-done .state { color: var(--teal-ink); font-weight: 600; }
+.progress li.is-done .label::before { content: "✓ "; color: var(--teal-deep); }
+
+.publish-steps { padding-left: 20px; margin: 0 0 14px; }
+.publish-steps li { margin-bottom: 6px; }
+.code-out { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.78rem; line-height: 1.45; min-height: 180px; white-space: pre; overflow: auto; background: var(--paper); margin-bottom: 12px; }
+pre.code-out { padding: 12px; border: 1.5px solid var(--line); border-radius: var(--radius-sm); min-height: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.later { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+.later summary { cursor: pointer; font-weight: 600; }
+.launch-foot { margin-top: 26px; }
+#wallet-status, .launch-step p { overflow-wrap: anywhere; }

@@ -438,3 +438,13 @@ textarea.form-control { min-height: 160px; resize: vertical; }
 .lost h1 { max-width: none; }
 .lost .polaroid { width: 260px; margin: 34px auto 30px; --tilt: -4deg; }
 .lost .btn-row { justify-content: center; }
+
+/* ------------------------------------------------------------------ home: open raffle ribbon */
+
+.raffle-ribbon {
+	display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap;
+	padding: 9px 16px 9px 9px; margin: 0 0 22px; border-radius: 18px; line-height: 1.35;
+	background: #fff4dc; border: 1px solid #f4d48a; color: #5c4300; font-weight: 600; font-size: 0.95rem; text-decoration: none;
+}
+.raffle-ribbon span { background: var(--coral); color: #fff; font: 700 0.7rem/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; }
+.raffle-ribbon:hover { color: #3d2c00; border-color: var(--sun); }

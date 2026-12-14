@@ -1,4 +1,4 @@
-// The Travelling Cheapskate: shared page scripts (mobile menu, footer year, private message form).
+// The Travelling Cheapskate: shared page scripts (mobile menu, footer year, raffle ribbon, private message form).
 (function () {
   "use strict";
 
@@ -16,6 +16,31 @@
   document.querySelectorAll("[data-year]").forEach(function (node) {
     node.textContent = String(new Date().getFullYear());
   });
+
+  // Home page: point to a $ZOMB raffle that's open right now, if there is one (data from zomb/raffles.json).
+  var ribbon = document.querySelector("[data-raffle-ribbon]");
+  if (ribbon && window.fetch) {
+    fetch("zomb/raffles.json", { cache: "no-cache" })
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (data) {
+        if (!data || !Array.isArray(data.raffles)) return;
+        var now = Date.now();
+        var open = data.raffles
+          .filter(function (r) { return r.rulesReviewed && !r.entries && Date.parse(r.opens) <= now && now < Date.parse(r.closes); })
+          .sort(function (a, b) { return Date.parse(a.closes) - Date.parse(b.closes); })[0];
+        if (!open) return;
+        var zone = (data.sponsor && data.sponsor.timeZone) || "America/Chicago";
+        var day = new Intl.DateTimeFormat("en-US", { timeZone: zone, weekday: "short", month: "short", day: "numeric" }).format(new Date(open.closes));
+        var tag = document.createElement("span");
+        tag.textContent = "Free raffle";
+        ribbon.textContent = "";
+        ribbon.appendChild(tag);
+        ribbon.appendChild(document.createTextNode(open.title + " · enter by " + day + "\u00a0→"));
+        ribbon.href = "zomb.html#raffle-" + open.id;
+        ribbon.hidden = false;
+      })
+      .catch(function () { /* no raffles file yet */ });
+  }
 
   // Private message form (contact.html).
   // Messages go to a private Formspree inbox once the form's action has your form ID in it

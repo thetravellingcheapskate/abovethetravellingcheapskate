@@ -19,3 +19,11 @@ Each message also arrives in your email.
 
 **Until you do this,** the form still works: pressing "Send privately" opens the visitor's email app
 with the message addressed to thetravellingcheapskate@gmail.com.
+
+## Raffle entries (optional)
+
+The raffle entry form on the $ZOMB page can use Formspree too. Open `zomb/raffle-tools.html`, open
+**Settings**, paste the same `https://formspree.io/f/...` link (or the link of a second form just for
+raffles), tap **Save settings**, and publish (step 3). Keep in mind that messages and raffle entries
+share the 50 submissions a month if they use the same form. For bigger raffles, use a Google Form
+instead (see `RAFFLE-GUIDE.md`).
